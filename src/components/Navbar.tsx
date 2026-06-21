@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Menu, X, Download, Terminal } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
 import { navLinks, profile } from "@/content/site";
-import { useActiveSection, usePrefersReducedMotion } from "@/lib/hooks";
+import { useActiveSection } from "@/lib/hooks";
 
 const SECTION_IDS = navLinks.map((l) => l.id);
 
@@ -12,141 +10,112 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const active = useActiveSection(SECTION_IDS);
-  const reduced = usePrefersReducedMotion();
 
-  // Add the glass background only once the user scrolls past the hero top
+  // Add the hairline + blur background once the user scrolls past the top
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        setScrolled((window.scrollY || 0) > 16);
+        ticking = false;
+      });
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Lock body scroll while the mobile menu is open
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
-  const handlePrint = () => window.print();
-
   return (
     <header
-      className={`no-print fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+      data-nav
+      className={`sticky top-0 z-50 border-b transition-all duration-300 ${
         scrolled
-          ? "border-b border-line/10 bg-bg/70 backdrop-blur-xl"
-          : "border-b border-transparent bg-transparent"
+          ? "border-line/10 bg-paper/80 backdrop-blur"
+          : "border-transparent"
       }`}
     >
-      <nav
-        className="container-page flex h-16 items-center justify-between"
-        aria-label="Primary"
-      >
-        {/* Logo / wordmark */}
+      <nav className="wrap flex h-16 items-center justify-between" aria-label="Primary">
         <a
           href="#top"
-          className="group inline-flex items-center gap-2 font-mono text-sm font-semibold tracking-tight"
+          className="whitespace-nowrap font-sans text-sm font-semibold tracking-tight"
         >
-          <span className="grid h-8 w-8 place-items-center rounded-lg border border-accent/30 bg-accent/10 text-accent transition-colors group-hover:bg-accent/20">
-            <Terminal size={15} aria-hidden="true" />
-          </span>
-          <span className="hidden sm:inline">
-            {profile.handle}
-            <span className="text-accent">@</span>portfolio
-          </span>
+          {profile.name}
         </a>
 
         {/* Desktop links */}
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-8 md:flex">
           {navLinks.map((link) => (
             <li key={link.id}>
               <a
                 href={`#${link.id}`}
                 aria-current={active === link.id ? "true" : undefined}
-                className={`relative rounded-full px-3 py-2 text-sm transition-colors ${
-                  active === link.id
-                    ? "text-text"
-                    : "text-muted hover:text-text"
+                className={`nav-link link-u text-sm text-muted hover:text-ink ${
+                  active === link.id ? "is-active" : ""
                 }`}
               >
-                {active === link.id && (
-                  <motion.span
-                    layoutId={reduced ? undefined : "nav-active"}
-                    className="absolute inset-0 -z-10 rounded-full bg-line/[0.07] ring-1 ring-line/10"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
                 {link.label}
               </a>
             </li>
           ))}
         </ul>
 
-        {/* Desktop CTA */}
-        <div className="hidden md:block">
-          <button onClick={handlePrint} className="btn-ghost text-sm">
-            <Download size={15} aria-hidden="true" />
-            Download CV
+        <div className="flex items-center gap-2">
+          <a
+            href="#contact"
+            className="hidden whitespace-nowrap rounded-full border border-line/20 px-4 py-1.5 text-sm font-medium text-ink transition-colors hover:border-accent/60 hover:text-accent sm:inline-block"
+          >
+            Get in touch
+          </a>
+          <button
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="grid h-9 w-9 place-items-center rounded-full border border-line/20 md:hidden"
+          >
+            {open ? (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <line x1="6" y1="6" x2="18" y2="18" />
+                <line x1="6" y1="18" x2="18" y2="6" />
+              </svg>
+            ) : (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <line x1="3" y1="7" x2="21" y2="7" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="17" x2="21" y2="17" />
+              </svg>
+            )}
           </button>
         </div>
-
-        {/* Mobile toggle */}
-        <button
-          onClick={() => setOpen((v) => !v)}
-          className="grid h-10 w-10 place-items-center rounded-lg border border-line/10 bg-line/[0.04] text-text md:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
-        >
-          {open ? <X size={18} /> : <Menu size={18} />}
-        </button>
       </nav>
 
       {/* Mobile menu */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            initial={reduced ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="border-b border-line/10 bg-bg/95 backdrop-blur-xl md:hidden"
-          >
-            <ul className="container-page flex flex-col gap-1 py-4">
-              {navLinks.map((link) => (
-                <li key={link.id}>
-                  <a
-                    href={`#${link.id}`}
-                    onClick={() => setOpen(false)}
-                    className={`block rounded-lg px-3 py-3 text-base ${
-                      active === link.id
-                        ? "bg-line/[0.06] text-text"
-                        : "text-muted"
-                    }`}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-              <li className="mt-2">
-                <button
-                  onClick={() => {
-                    setOpen(false);
-                    handlePrint();
-                  }}
-                  className="btn-primary w-full"
-                >
-                  <Download size={15} aria-hidden="true" />
-                  Download CV
-                </button>
-              </li>
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div id="mobile-menu" className={`md:hidden ${open ? "open" : ""}`}>
+        <ul className="wrap flex flex-col gap-1 pb-4">
+          {navLinks.map((link) => (
+            <li key={link.id}>
+              <a
+                href={`#${link.id}`}
+                onClick={() => setOpen(false)}
+                className="block rounded-lg px-3 py-3 text-base text-muted hover:bg-panel hover:text-ink"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a
+              href="#contact"
+              onClick={() => setOpen(false)}
+              className="mt-1 block rounded-lg bg-accent px-3 py-3 text-center text-base font-medium text-paper"
+            >
+              Get in touch
+            </a>
+          </li>
+        </ul>
+      </div>
     </header>
   );
 }

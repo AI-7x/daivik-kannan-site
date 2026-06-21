@@ -1,64 +1,43 @@
-import ExperienceCard from "@/components/cards/ExperienceCard";
-import SectionHeading from "@/components/ui/SectionHeading";
-import Reveal from "@/components/ui/Reveal";
-import { experiences, ecosystem } from "@/content/site";
+import { experiences } from "@/content/site";
+import Eyebrow from "@/components/ui/Eyebrow";
 
-/**
- * Experience — a reverse-chronological vertical timeline.
- *
- * Each role is a glass card sitting to the right of a hairline rail (sm+),
- * with a small accent dot marking its place on the line. On mobile the rail
- * and dots collapse away to a clean stacked list. Server Component throughout;
- * the per-card fade-in is delegated to <Reveal>.
- */
 export default function Experience() {
   return (
-    <section id="experience" className="relative py-20 sm:py-28">
-      <div className="container-page">
-        <SectionHeading
-          command="git log --author=dai"
-          title="Experience"
-          kicker="The roles and ventures I'm building right now."
-        />
+    <section id="work" className="border-t border-line/10 py-20 sm:py-28">
+      <div className="wrap">
+        <div className="grid gap-10 lg:grid-cols-[0.4fr_1fr] lg:gap-20">
+          <div data-reveal className="lg:sticky lg:top-28 lg:self-start">
+            <Eyebrow n="02" label="Experience" />
+            <h2 className="mt-4 font-sans text-3xl font-medium tracking-tight">
+              Where I work
+            </h2>
+            <p className="mt-3 text-sm text-faint">
+              Engineering, founding and operating — in parallel.
+            </p>
+          </div>
 
-        {/* Timeline: the rail is the list's left border on sm+ screens. */}
-        <ol className="mt-12 space-y-6 sm:ml-2 sm:border-l sm:border-line/10 sm:pl-8">
-          {experiences.map((item, index) => (
-            <li key={`${item.company}-${item.role}`} className="relative">
-              {/* Dot sitting on the rail (sm+ only) */}
-              <span
-                className="absolute -left-[calc(2rem+1px)] top-7 hidden h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-accent ring-4 ring-bg sm:block"
-                aria-hidden="true"
-              />
-              <Reveal delay={index * 0.05}>
-                <ExperienceCard item={item} index={index} />
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-
-        {/* Startup ecosystem & community — shorter gap-year roles, compact grid */}
-        <Reveal>
-          <h3 className="mt-14 font-mono text-xs uppercase tracking-[0.18em] text-faint">
-            // startup ecosystem &amp; community
-          </h3>
-        </Reveal>
-        <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {ecosystem.map((r, i) => (
-            <Reveal as="li" key={`${r.org}-${r.role}`} delay={i * 0.05}>
-              <div className="glass-card h-full p-5">
-                <div className="flex items-baseline justify-between gap-3">
-                  <h4 className="font-display text-base text-text">{r.role}</h4>
-                  <span className="shrink-0 font-mono text-[11px] text-faint">
-                    {r.dates}
+          <div className="lg:pt-1">
+            {experiences.map((w, i) => (
+              <div key={`${w.org}-${w.role}`} data-reveal style={{ transitionDelay: `${i * 0.05}s` }}>
+                <div
+                  className={`grid grid-cols-[1fr_auto] items-baseline gap-4 ${
+                    i ? "mt-7 border-t border-line/10 pt-7" : ""
+                  }`}
+                >
+                  <h3 className="font-sans text-xl font-medium tracking-tight">
+                    {w.role} <span className="text-muted">— {w.org}</span>
+                  </h3>
+                  <span className="font-mono text-xs tabular-nums text-faint">
+                    {w.dates}
                   </span>
                 </div>
-                <p className="mt-0.5 text-sm font-medium text-accent">{r.org}</p>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{r.blurb}</p>
+                <p className="mt-3 max-w-2xl leading-relaxed text-muted">
+                  {w.blurb}
+                </p>
               </div>
-            </Reveal>
-          ))}
-        </ul>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

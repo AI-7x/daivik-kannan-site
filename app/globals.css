@@ -8,77 +8,39 @@
  *  space-separated RGB channels so Tailwind can apply opacity (e.g. bg-accent/10).
  * ==========================================================================*/
 :root {
-  --bg-rgb: 7 8 13;          /* page background — near-black with a cool tint */
-  --bg-soft-rgb: 12 14 22;   /* slightly lifted panels                       */
-  --surface-rgb: 16 19 28;   /* solid card base under the glass layer        */
-  --text-rgb: 233 235 241;   /* primary text — AA+ on the background         */
-  --muted-rgb: 165 173 187;  /* secondary text — passes AA for body copy     */
-  --faint-rgb: 122 130 146;  /* tertiary / captions                          */
-  --line-rgb: 255 255 255;   /* hairlines & glass borders (used at low alpha) */
-
-  --accent-rgb: 94 231 206;  /* aqua-mint — primary accent / terminal cursor */
-  --accent2-rgb: 124 140 255;/* periwinkle — gradient partner                */
-
-  --glass-bg: rgb(255 255 255 / 0.045);
-  --glass-border: rgb(255 255 255 / 0.09);
-  --glass-blur: 16px;
+  --paper: 12 13 16; /* near-black canvas */
+  --panel: 19 21 26; /* raised surface */
+  --ink: 237 238 242; /* near-white text */
+  --muted: 158 160 170; /* secondary text */
+  --faint: 110 112 122; /* tertiary / labels */
+  --line: 235 238 245; /* hairlines, used at low alpha */
+  --accent: 86 209 178; /* mint-teal, legible on dark */
 }
 
 /* ============================================================================
  *  BASE
  * ==========================================================================*/
 @layer base {
-  * {
-    border-color: rgb(var(--line-rgb) / 0.08);
-  }
-
   html {
     scroll-behavior: smooth;
-    -webkit-text-size-adjust: 100%;
   }
-
   body {
-    background-color: rgb(var(--bg-rgb));
-    color: rgb(var(--text-rgb));
-    font-feature-settings: "ss01", "cv01", "cv03";
-    text-rendering: optimizeLegibility;
+    background: rgb(var(--paper));
+    color: rgb(var(--ink));
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    font-feature-settings: "ss01";
   }
-
   /* Section anchors clear the sticky navbar when scrolled to */
   section[id] {
-    scroll-margin-top: 5.5rem;
+    scroll-margin-top: 6rem;
   }
-
-  /* Consistent, on-brand focus ring for keyboard users */
-  :focus-visible {
-    outline: 2px solid rgb(var(--accent-rgb));
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-
   ::selection {
-    background: rgb(var(--accent-rgb) / 0.28);
-    color: rgb(var(--text-rgb));
+    background: rgb(var(--accent) / 0.22);
   }
-
-  /* Subtle custom scrollbar (purely cosmetic) */
-  ::-webkit-scrollbar {
-    width: 11px;
-    height: 11px;
-  }
-  ::-webkit-scrollbar-track {
-    background: rgb(var(--bg-rgb));
-  }
-  ::-webkit-scrollbar-thumb {
-    background: rgb(var(--line-rgb) / 0.12);
-    border-radius: 999px;
-    border: 3px solid rgb(var(--bg-rgb));
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgb(var(--accent-rgb) / 0.4);
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 3px;
+    border-radius: 3px;
   }
 }
 
@@ -87,97 +49,181 @@
  * ==========================================================================*/
 @layer components {
   /* Shared horizontal gutter for every section */
-  .container-page {
-    @apply mx-auto w-full max-w-content px-5 sm:px-8;
+  .wrap {
+    @apply mx-auto w-full max-w-content px-6 sm:px-10;
   }
 
-  /* The glassmorphism surface — used by every card */
-  .glass {
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(var(--glass-blur)) saturate(150%);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+  /* Small uppercase label */
+  .eyebrow {
+    @apply font-sans text-[11px] font-medium uppercase tracking-[0.24em] text-faint;
   }
 
-  /* A glass card with the hover interaction (accent border + lift + glow) */
-  .glass-card {
-    @apply glass relative overflow-hidden rounded-2xl transition-all duration-300;
+  /* Animated underline that wipes in on hover */
+  .link-u {
+    background-image: linear-gradient(rgb(var(--accent)), rgb(var(--accent)));
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .glass-card::before {
-    /* faint top highlight so the glass reads as a physical pane */
-    content: "";
-    position: absolute;
-    inset: 0 0 auto 0;
+  .link-u:hover {
+    background-size: 100% 1px;
+  }
+  .nav-link.is-active {
+    color: rgb(var(--ink));
+    background-size: 100% 1px;
+  }
+
+  /* Striped drop-in image placeholder */
+  .media {
+    background-color: rgb(var(--ink) / 0.04);
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgb(var(--ink) / 0.05) 0 1px,
+      transparent 1px 12px
+    );
+  }
+
+  /* Scroll-reveal — JS adds [data-shown] when the element enters view */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(20px);
+    filter: blur(6px);
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-reveal][data-shown] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  /* Fixed scroll-progress bar */
+  #progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0;
+    z-index: 60;
+    background: rgb(var(--accent));
+    box-shadow: 0 0 12px rgb(var(--accent) / 0.6);
+  }
+
+  /* Rotating headline word */
+  [data-rotate] {
+    display: inline-block;
+    transition:
+      opacity 0.42s ease,
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-rotate].out {
+    opacity: 0;
+    transform: translateY(-0.32em);
+  }
+
+  /* Accent tick that draws out next to an eyebrow when revealed */
+  .tick {
+    display: inline-block;
     height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgb(var(--line-rgb) / 0.35),
-      transparent
-    );
+    width: 0;
+    vertical-align: middle;
+    margin-right: 0;
+    background: rgb(var(--accent));
+    transition:
+      width 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s,
+      margin-right 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
   }
-  .glass-card:hover {
-    border-color: rgb(var(--accent-rgb) / 0.45);
-    box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / 0.18),
-      0 20px 60px -28px rgb(var(--accent-rgb) / 0.4);
-    transform: translateY(-3px);
-  }
-
-  /* Text painted with the brand gradient */
-  .accent-gradient-text {
-    background: linear-gradient(
-      120deg,
-      rgb(var(--accent-rgb)),
-      rgb(var(--accent2-rgb))
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  [data-shown] .tick,
+  [data-reveal][data-shown].tick {
+    width: 1.75rem;
+    margin-right: 0.75rem;
   }
 
-  /* The "visitor@daivik:~$ command" shell label above each section */
-  .shell-prompt {
-    @apply inline-flex items-center gap-2 font-mono text-xs sm:text-sm tracking-tight;
-    color: rgb(var(--muted-rgb));
+  /* Image zoom on card hover */
+  .zoom {
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .shell-prompt .sigil {
-    color: rgb(var(--accent-rgb));
-  }
-
-  /* The blinking terminal cursor */
-  .cursor {
-    @apply inline-block w-[0.6ch] -mb-[2px] bg-accent;
-    height: 1.05em;
-    animation: blink 1.05s steps(1) infinite;
+  .group:hover .zoom {
+    transform: scale(1.04);
   }
 
-  /* Small glass pill (eyebrow chips, tags) */
-  .pill {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line/10 bg-line/[0.04] px-3 py-1 text-xs text-muted backdrop-blur;
-  }
-
-  /* Primary + ghost buttons */
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-200 focus-visible:outline-2;
-  }
+  /* Primary accent button */
   .btn-primary {
-    @apply btn text-bg;
-    background: linear-gradient(
-      120deg,
-      rgb(var(--accent-rgb)),
-      rgb(var(--accent2-rgb))
-    );
+    background: rgb(var(--accent));
+    color: rgb(var(--paper));
+    transition:
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s ease;
   }
   .btn-primary:hover {
-    box-shadow: 0 10px 40px -12px rgb(var(--accent-rgb) / 0.6);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px -10px rgb(var(--accent) / 0.7);
   }
-  .btn-ghost {
-    @apply btn glass text-text;
+
+  /* Pinging status dot */
+  .dot {
+    position: relative;
   }
-  .btn-ghost:hover {
-    border-color: rgb(var(--accent-rgb) / 0.5);
-    color: rgb(var(--accent-rgb));
+  .dot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: rgb(var(--accent));
+    animation: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes ping {
+    0% {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    70%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+
+  /* Card lift on hover */
+  .card-hover {
+    transition:
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.4s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-4px);
+  }
+
+  /* Gentle vertical nudge for the scroll cue */
+  @keyframes nudge {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(6px);
+    }
+  }
+  .nudge {
+    animation: nudge 2s ease-in-out infinite;
+  }
+
+  /* Small mono tag chip */
+  .chip {
+    @apply rounded-full border border-line/10 px-2.5 py-1 font-mono text-[11px] text-faint;
+  }
+
+  /* Mobile menu drawer */
+  #mobile-menu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #mobile-menu.open {
+    max-height: 380px;
   }
 }
 
@@ -188,115 +234,104 @@
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
   }
-  .cursor {
-    animation: none;
-    opacity: 1;
+  [data-rotate].out {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .tick {
+    width: 1.75rem !important;
+    margin-right: 0.75rem !important;
+    transition: none !important;
+  }
+  .zoom,
+  .card-hover,
+  .btn-primary {
+    transition: none !important;
+  }
+  .dot::before,
+  .nudge {
+    animation: none !important;
   }
 }
 
 /* ============================================================================
- *  PRINT  —  "Save as PDF" gives a clean, recruiter-friendly B&W resume.
- *  The terminal/glass theme is stripped entirely; layout collapses to a
- *  single readable column and the projects grid becomes a simple list.
+ *  PRINT  —  "Save as PDF" (Cmd/Ctrl+P) gives a clean B&W resume.
+ *  The dark theme is stripped, chrome and decorative slots are hidden, and the
+ *  projects bento collapses to a single readable column.
  * ==========================================================================*/
 @media print {
   :root {
-    --bg-rgb: 255 255 255;
-    --text-rgb: 17 17 17;
-    --muted-rgb: 51 51 51;
-    --faint-rgb: 90 90 90;
+    --paper: 255 255 255;
+    --ink: 17 17 17;
+    --muted: 51 51 51;
+    --faint: 90 90 90;
+    --accent: 40 40 40;
   }
-
   html,
   body {
     background: #fff !important;
     color: #000 !important;
-    overflow: visible !important;
   }
-
+  html {
+    scroll-behavior: auto;
+  }
   /* Hide chrome that doesn't belong on a resume */
-  .no-print,
-  nav,
-  .animated-bg,
-  .cursor,
-  footer .no-print {
+  header[data-nav],
+  #progress,
+  [data-no-print] {
     display: none !important;
   }
-
-  /* Flatten every decorative surface to plain paper */
-  .glass,
-  .glass-card,
-  .pill,
-  .btn,
-  .btn-primary,
-  .btn-ghost {
-    background: #fff !important;
-    border: none !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    color: #000 !important;
+  /* Reveal anything still waiting on the in-view observer */
+  [data-reveal] {
+    opacity: 1 !important;
     transform: none !important;
-    padding: 0 !important;
+    filter: none !important;
   }
-
-  .glass-card {
-    border-bottom: 1px solid #ddd !important;
-    border-radius: 0 !important;
-    padding: 0 0 10pt 0 !important;
-    margin-bottom: 10pt !important;
-    page-break-inside: avoid;
+  /* Flatten cards + drop-in image slots to plain paper */
+  .media {
+    display: none !important;
   }
-
-  /* Kill the gradient text — printers can't render transparent fill */
-  .accent-gradient-text {
-    -webkit-text-fill-color: #000 !important;
-    color: #000 !important;
-    background: none !important;
-  }
-
-  .shell-prompt {
-    color: #555 !important;
-    font-size: 9pt !important;
-  }
-  .shell-prompt .sigil {
-    color: #555 !important;
-  }
-
-  /* Projects grid -> simple stacked list */
-  .print-list {
-    display: block !important;
-  }
-  .print-list > * {
-    width: 100% !important;
+  .card-hover,
+  article {
+    border-color: #ddd !important;
+    box-shadow: none !important;
+    transform: none !important;
     break-inside: avoid;
   }
-
-  section[id] {
-    padding: 12pt 0 !important;
-    margin: 0 !important;
-    scroll-margin-top: 0 !important;
-    page-break-inside: avoid;
+  /* Projects bento -> single column list */
+  [data-projects] {
+    display: block !important;
   }
-
+  [data-projects] > * {
+    width: 100% !important;
+    margin-bottom: 10pt !important;
+  }
+  .btn-primary {
+    background: none !important;
+    color: #000 !important;
+    border: 1px solid #999 !important;
+    box-shadow: none !important;
+  }
+  section[id],
+  section {
+    padding: 12pt 0 !important;
+    border-color: #ddd !important;
+    break-inside: avoid;
+  }
   a {
     color: #000 !important;
     text-decoration: none !important;
   }
-
   body {
     font-size: 11pt;
     line-height: 1.4;
   }
-
   @page {
     margin: 14mm;
   }
