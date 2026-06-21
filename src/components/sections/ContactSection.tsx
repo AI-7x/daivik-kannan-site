@@ -1,86 +1,45 @@
-import { Mail, Github, Linkedin, Instagram, ArrowUpRight, type LucideIcon } from "lucide-react";
-import SectionHeading from "@/components/ui/SectionHeading";
-import Reveal from "@/components/ui/Reveal";
 import { contact, socials } from "@/content/site";
+import Eyebrow from "@/components/ui/Eyebrow";
 
-/**
- * Closing contact section.
- * A centred glass card with a single prominent email CTA, the address shown as
- * monospace text, and a row of social links. All copy comes from site.ts.
- */
-
-const ICONS: Record<string, LucideIcon> = {
-  mail: Mail,
-  github: Github,
-  linkedin: Linkedin,
-  instagram: Instagram,
-};
+const emailSocial = socials.find((s) => s.icon === "mail");
+const otherSocials = socials.filter((s) => s.icon !== "mail");
 
 export default function ContactSection() {
   return (
-    <section id="contact" className="relative py-20 sm:py-28">
-      <div className="container-page">
-        <SectionHeading
-          command="./contact.sh"
-          title={contact.headline}
-          kicker={contact.blurb}
-          align="center"
-        />
+    <section id="contact" className="border-t border-line/10 py-24 sm:py-36">
+      <div className="wrap text-center" data-reveal>
+        <Eyebrow n="06" label="Contact" />
+        <h2 className="mx-auto mt-6 max-w-3xl font-sans text-[clamp(2.25rem,5vw,4rem)] font-medium leading-[1.02] tracking-[-0.02em]">
+          {contact.headlineLead}{" "}
+          <span className="font-serif italic font-normal text-accent">
+            {contact.headlineEmphasis}
+          </span>
+        </h2>
+        <p className="mx-auto mt-5 max-w-md text-muted">{contact.blurb}</p>
 
-        <Reveal delay={0.1} className="mt-10 sm:mt-12">
-          <div className="glass-card mx-auto max-w-2xl p-8 text-center sm:p-10">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-faint">
-              <span className="text-accent">$</span> open inbox
-            </p>
-
-            <p className="mt-4 font-display text-xl font-semibold tracking-tight sm:text-2xl">
-              Let&apos;s turn a problem into{" "}
-              <span className="accent-gradient-text">something that ships.</span>
-            </p>
-
-            <div className="mt-7 flex flex-col items-center gap-3">
-              <a href={`mailto:${contact.email}`} className="btn-primary">
-                <Mail size={18} aria-hidden="true" />
-                Email me
-              </a>
-              <a
-                href={`mailto:${contact.email}`}
-                className="font-mono text-sm text-muted transition-colors hover:text-accent"
-              >
-                {contact.email}
-              </a>
-            </div>
-
-            <div className="mx-auto mt-8 h-px w-16 bg-line/10" aria-hidden="true" />
-
-            <ul className="mt-8 flex flex-wrap justify-center gap-5">
-              {socials.map((s) => {
-                const Icon = ICONS[s.icon];
-                const external = s.icon !== "mail";
-                return (
-                  <li key={s.label}>
-                    <a
-                      href={s.href}
-                      target={external ? "_blank" : undefined}
-                      rel={external ? "noopener noreferrer" : undefined}
-                      className="group inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-accent"
-                    >
-                      <Icon size={18} aria-hidden="true" />
-                      <span>{s.label}</span>
-                      {external && (
-                        <ArrowUpRight
-                          size={14}
-                          aria-hidden="true"
-                          className="opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                        />
-                      )}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </Reveal>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+          <a
+            href={emailSocial?.href ?? `mailto:${contact.email}`}
+            className="btn-primary inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m22 7-10 5L2 7" />
+            </svg>
+            {contact.email}
+          </a>
+          {otherSocials.map((s) => (
+            <a
+              key={s.label}
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-u text-sm text-ink"
+            >
+              {s.label}
+            </a>
+          ))}
+        </div>
       </div>
     </section>
   );

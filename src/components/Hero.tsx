@@ -1,129 +1,141 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowDown, Mail, Github, Linkedin, Instagram, type LucideIcon } from "lucide-react";
-import { profile, socials } from "@/content/site";
-import { usePrefersReducedMotion, useTypewriter } from "@/lib/hooks";
-
-const ICONS: Record<string, LucideIcon> = {
-  mail: Mail,
-  github: Github,
-  linkedin: Linkedin,
-  instagram: Instagram,
-};
+import { useEffect, useRef } from "react";
+import { profile, stats } from "@/content/site";
+import { usePrefersReducedMotion } from "@/lib/hooks";
 
 export default function Hero() {
   const reduced = usePrefersReducedMotion();
-  // Typing is fast and disabled entirely under reduced-motion.
-  const { text, done, skip } = useTypewriter(profile.typedTagline, {
-    enabled: !reduced,
-    speedMs: 32,
-    startDelayMs: 450,
-  });
+  const rotateRef = useRef<HTMLSpanElement>(null);
+  const words = profile.headlineWords;
+
+  // Rotating headline word
+  useEffect(() => {
+    if (reduced) return;
+    const el = rotateRef.current;
+    if (!el || words.length < 2) return;
+    let i = 0;
+    const id = window.setInterval(() => {
+      el.classList.add("out");
+      window.setTimeout(() => {
+        i = (i + 1) % words.length;
+        el.textContent = words[i];
+        el.classList.remove("out");
+      }, 430);
+    }, 3000);
+    return () => window.clearInterval(id);
+  }, [reduced, words]);
 
   return (
-    <section
-      id="top"
-      // Clicking or pressing a key anywhere in the hero finishes the typing.
-      onClick={skip}
-      onKeyDown={skip}
-      className="relative flex min-h-[100svh] items-center pt-24 pb-16"
-    >
-      <div className="container-page">
-        {/* Terminal eyebrow */}
-        <motion.p
-          initial={reduced ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="shell-prompt"
-        >
-          <span>
-            {profile.shellUser}
-            <span className="sigil">:</span>~<span className="sigil">$</span>
+    <section className="wrap pt-16 pb-16 sm:pt-24 sm:pb-24">
+      <div className="grid gap-12 lg:grid-cols-[1.4fr_0.9fr] lg:items-end lg:gap-16">
+        <div>
+          <span
+            className="inline-flex items-center gap-2 rounded-full border border-line/15 bg-panel/60 px-3 py-1.5 text-xs font-medium text-muted"
+            data-reveal
+          >
+            <span className="dot inline-block h-1.5 w-1.5 rounded-full bg-accent" />
+            {profile.openLine}
           </span>
-          <span className="text-text/90">whoami</span>
-        </motion.p>
 
-        {/* Name */}
-        <motion.h1
-          initial={reduced ? false : { opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.05 }}
-          className="mt-4 font-display text-5xl font-bold leading-[1.02] tracking-tight sm:text-7xl"
+          <p
+            className="mt-6 font-mono text-sm text-accent"
+            data-reveal
+            style={{ transitionDelay: ".1s" }}
+          >
+            {profile.kicker}
+          </p>
+
+          <h1
+            className="mt-4 font-sans text-[clamp(3rem,8.5vw,6.25rem)] font-medium leading-[0.92] tracking-[-0.03em]"
+            data-reveal
+            style={{ transitionDelay: ".16s" }}
+          >
+            Building
+            <br />
+            things that
+            <br />
+            actually{" "}
+            <span
+              ref={rotateRef}
+              className="font-serif italic font-normal text-accent"
+              data-rotate
+            >
+              {words[0]}
+            </span>
+          </h1>
+
+          <p
+            className="mt-8 max-w-xl text-lg leading-relaxed text-muted sm:text-xl"
+            data-reveal
+            style={{ transitionDelay: ".3s" }}
+          >
+            {profile.intro}
+          </p>
+
+          <div
+            className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3"
+            data-reveal
+            style={{ transitionDelay: ".42s" }}
+          >
+            <a
+              href="#projects"
+              className="btn-primary inline-flex items-center gap-2 whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold"
+            >
+              View selected work
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </a>
+            <a
+              href="#contact"
+              className="link-u inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-ink"
+            >
+              Get in touch →
+            </a>
+          </div>
+        </div>
+
+        <div data-reveal style={{ transitionDelay: ".52s" }} className="lg:pb-2">
+          <div className="overflow-hidden rounded-xl border border-line/10">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/portrait.jpg"
+              alt="Daivik Kannan"
+              width={918}
+              height={1258}
+              className="aspect-[4/5] w-full object-cover object-top"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Inline stat strip */}
+      <div
+        className="mt-16 grid grid-cols-2 gap-y-8 border-t border-line/10 pt-8 sm:grid-cols-4"
+        data-reveal
+      >
+        {stats.map((s) => (
+          <div key={s.label}>
+            <p className="font-serif text-3xl text-ink">{s.value}</p>
+            <p className="mt-1 text-sm text-muted">{s.label}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-14 flex justify-center" data-reveal>
+        <a
+          href="#about"
+          className="nudge inline-flex flex-col items-center gap-1 text-faint hover:text-accent"
+          aria-label="Scroll to About"
         >
-          <span className="accent-gradient-text">{profile.name}</span>
-        </motion.h1>
-
-        {/* Role */}
-        <motion.p
-          initial={reduced ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.12 }}
-          className="mt-4 text-lg font-medium text-text sm:text-xl"
-        >
-          {profile.role}
-        </motion.p>
-
-        {/* Typed positioning line + blinking cursor.
-            The full text is always present for screen readers / SEO. */}
-        <p className="mt-3 font-mono text-sm text-muted sm:text-base">
-          <span className="text-accent">{"> "}</span>
-          <span aria-hidden="true">{text}</span>
-          <span className="sr-only">{profile.typedTagline}</span>
-          {!reduced && !done && <span className="cursor align-middle" aria-hidden="true" />}
-          {(reduced || done) && <span className="cursor align-middle" aria-hidden="true" />}
-        </p>
-
-        {/* Intro paragraph */}
-        <motion.p
-          initial={reduced ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg"
-        >
-          {profile.intro}
-        </motion.p>
-
-        {/* CTAs */}
-        <motion.div
-          initial={reduced ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.28 }}
-          className="mt-8 flex flex-wrap items-center gap-3"
-        >
-          <a href="#projects" className="btn-primary">
-            View my work
-            <ArrowDown size={16} aria-hidden="true" />
-          </a>
-          <a href="#contact" className="btn-ghost">
-            Contact me
-          </a>
-        </motion.div>
-
-        {/* Social links */}
-        <motion.ul
-          initial={reduced ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.36 }}
-          className="mt-8 flex flex-wrap items-center gap-4"
-        >
-          {socials.map((s) => {
-            const Icon = ICONS[s.icon];
-            return (
-              <li key={s.label}>
-                <a
-                  href={s.href}
-                  target={s.icon === "mail" ? undefined : "_blank"}
-                  rel={s.icon === "mail" ? undefined : "noopener noreferrer"}
-                  className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-accent"
-                >
-                  <Icon size={17} aria-hidden="true" />
-                  <span>{s.label}</span>
-                </a>
-              </li>
-            );
-          })}
-        </motion.ul>
+          <span className="eyebrow">Scroll</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <polyline points="19 12 12 19 5 12" />
+          </svg>
+        </a>
       </div>
     </section>
   );
